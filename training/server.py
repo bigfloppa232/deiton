@@ -6,7 +6,7 @@ import asyncio
 from pathlib import Path
 from typing import Any, Sequence
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -67,8 +67,8 @@ def create_app(
         return app.state.training_collector
 
     @app.get("/api/training/state")
-    async def get_state():
-        return JSONResponse(_state_with_urls(current_collector()))
+    async def get_state(request: Request):
+        return JSONResponse(_state_with_urls(current_collector(), request))
 
     @app.get("/api/training/config")
     async def get_config():
@@ -84,7 +84,7 @@ def create_app(
         )
 
     @app.post("/api/training/session")
-    async def start_session(payload: dict[str, Any] | None = None):
+    async def start_session(request: Request, payload: dict[str, Any] | None = None):
         payload = payload or {}
         item = current_collector()
         try:
@@ -102,10 +102,10 @@ def create_app(
             return _error_response(exc, 400)
         except CollectorError as exc:
             return _error_response(exc, 409)
-        return JSONResponse(_state_with_urls(item))
+        return JSONResponse(_state_with_urls(item, request))
 
     @app.post("/api/training/classes")
-    async def add_class(payload: dict[str, Any] | None = None):
+    async def add_class(request: Request, payload: dict[str, Any] | None = None):
         payload = payload or {}
         item = current_collector()
         try:
@@ -121,22 +121,22 @@ def create_app(
             {
                 "ok": True,
                 "defect_classes": classes,
-                "state": _state_with_urls(item),
+                "state": _state_with_urls(item, request),
             }
         )
 
     @app.post("/api/training/parts")
-    async def start_part(payload: dict[str, Any] | None = None):
+    async def start_part(request: Request, payload: dict[str, Any] | None = None):
         payload = payload or {}
         item = current_collector()
         try:
             await asyncio.to_thread(item.begin_part, _optional_text(payload.get("label")))
         except CollectorError as exc:
             return _error_response(exc, 409)
-        return JSONResponse(_state_with_urls(item))
+        return JSONResponse(_state_with_urls(item, request))
 
     @app.post("/api/training/capture")
-    async def capture_next():
+    async def capture_next(request: Request):
         item = current_collector()
         try:
             record = await asyncio.to_thread(item.capture_next)
@@ -147,13 +147,13 @@ def create_app(
         return JSONResponse(
             {
                 "ok": True,
-                "frame": _record_with_urls(record),
-                "state": _state_with_urls(item),
+                "frame": _with_image_urls(record.to_dict(), request),
+                "state": _state_with_urls(item, request),
             }
         )
 
     @app.post("/api/training/annotations")
-    async def save_annotation(payload: dict[str, Any] | None = None):
+    async def save_annotation(request: Request, payload: dict[str, Any] | None = None):
         payload = payload or {}
         item = current_collector()
         regions = payload.get("annotations")
@@ -197,13 +197,13 @@ def create_app(
         return JSONResponse(
             {
                 "ok": True,
-                "frame": _record_with_urls(record),
-                "state": _state_with_urls(item),
+                "frame": _with_image_urls(record.to_dict(), request),
+                "state": _state_with_urls(item, request),
             }
         )
 
     @app.post("/api/training/skip")
-    async def skip_annotation(payload: dict[str, Any] | None = None):
+    async def skip_annotation(request: Request, payload: dict[str, Any] | None = None):
         item = current_collector()
         expected_id = item.current_frame_id
         if (
@@ -222,8 +222,8 @@ def create_app(
         return JSONResponse(
             {
                 "ok": True,
-                "frame": _record_with_urls(record),
-                "state": _state_with_urls(item),
+                "frame": _with_image_urls(record.to_dict(), request),
+                "state": _state_with_urls(item, request),
             }
         )
 
@@ -313,25 +313,20 @@ def create_app(
     return app
 
 
-def _record_with_urls(record) -> dict[str, Any]:
-    data = record.to_dict()
-    data["original_url"] = f"/api/training/images/{record.image_id}/original"
-    if record.annotated:
-        data["annotated_url"] = f"/api/training/images/{record.image_id}/annotated"
-    return data
+def _with_image_urls(frame: dict[str, Any], request: Request) -> dict[str, Any]:
+    root = request.scope.get("root_path", "").rstrip("/")
+    url = f"{root}/api/training/images/{frame['image_id']}"
+    frame["original_url"] = f"{url}/original"
+    if frame.get("annotated"):
+        frame["annotated_url"] = f"{url}/annotated"
+    return frame
 
 
-def _state_with_urls(collector: TrainingCollector) -> dict[str, Any]:
+def _state_with_urls(collector: TrainingCollector, request: Request) -> dict[str, Any]:
     state = collector.snapshot()
     frame = state.get("current_frame")
     if isinstance(frame, dict):
-        image_id = frame.get("image_id")
-        if image_id is not None:
-            frame["original_url"] = f"/api/training/images/{image_id}/original"
-            if frame.get("annotated"):
-                frame["annotated_url"] = (
-                    f"/api/training/images/{image_id}/annotated"
-                )
+        _with_image_urls(frame, request)
     return state
 
 

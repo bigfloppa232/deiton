@@ -237,6 +237,9 @@ class PhotoDeck:
                 dtype=np.uint8,
             )
 
+        return self.capture_single(role)
+
+    def capture_single(self, role):
         with self._lock:
             part = self.parts[self.index]
             path = part[role]
@@ -281,6 +284,7 @@ class PhotoDeck:
                 f"[DATASET] Шаг ленты -> {name} "
                 f"({self.index + 1}/{len(self.parts)})"
             )
+            return {"moved": True}
 
 
 PHOTO_DECK = PhotoDeck(load_parts(DATASET_DIR))
@@ -957,6 +961,22 @@ install_debug_review_hold()
 # 5. Запуск приложения
 # ============================================================
 
+def create_training_app():
+    from training.collector import TrainingConfig
+    from training.server import create_app
+
+    # У разметки своя позиция в наборе фотографий и свой кэш кадров.
+    training_deck = PhotoDeck(PHOTO_DECK.parts)
+    return create_app(
+        config=TrainingConfig(
+            root_folder=os.environ.get("TRAINING_ROOT", "training_datasets"),
+            camera_roles=ROLES,
+        ),
+        frame_source=training_deck,
+        conveyor=training_deck,
+    )
+
+
 if __name__ == "__main__":
     print("[MAIN2] Запуск симуляции с dataset")
     print("[MAIN2] Камеры и COM-контроллер виртуальные")
@@ -978,4 +998,4 @@ if __name__ == "__main__":
 
     from application.bootstrap import run_application
 
-    run_application()
+    run_application(training_app=create_training_app())

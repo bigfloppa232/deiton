@@ -93,6 +93,7 @@ function setupHotkeys() {
         }
 
         if (e.key === 'Tab') {
+            if (document.getElementById('btn-training').getAttribute('aria-expanded') === 'true') return;
             e.preventDefault();
             if (viewModeAllowed()) toggleMode();
             return;
@@ -127,12 +128,33 @@ window.addEventListener('keyup', e => {
     }
 });
 
+function setupTrainingTab() {
+    const button = document.getElementById('btn-training');
+    const inspection = document.getElementById('inspection-view');
+    const training = document.getElementById('training-view');
+
+    button.addEventListener('click', () => {
+        const opening = training.classList.contains('is-hidden');
+        if (opening && !training.hasAttribute('src')) training.src = '/training/';
+
+        inspection.classList.toggle('is-hidden', opening);
+        training.classList.toggle('is-hidden', !opening);
+        button.textContent = opening ? 'К ИНСПЕКЦИИ' : 'ОБУЧЕНИЕ';
+        button.setAttribute('aria-expanded', String(opening));
+    });
+
+    fetch('/training/api/training/config').then(response => {
+        if (response.ok) button.classList.remove('is-hidden');
+    }).catch(() => {});
+}
+
 // ─── Init ────────────────────────────────────────────────────
 
 function init() {
     els.cameraContainer = document.querySelector('.camera-container');
 
     setupButtons();
+    setupTrainingTab();
     setupHotkeys();
     setupGallery();
     if (typeof setupArchiveSettings === 'function') setupArchiveSettings();

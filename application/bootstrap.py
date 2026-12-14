@@ -77,12 +77,15 @@ def start_json_queue_syncer(thread_factory=threading.Thread) -> None:
     worker.start()
 
 
-def run_application() -> None:
+def run_application(*, training_app=None) -> None:
     if not ensure_camera_mapping():
         return
     start_json_queue_syncer()
     try:
-        create_application().run()
+        app = create_application()
+        if training_app is not None:
+            app.runtime.monitor.server.app.mount("/training", training_app)
+        app.run()
     except BaseException:
         # Аварийный выход: окно HMI закрылось, и консоль могла быть уже
         # скрыта. Вернуть её, иначе run.bat покажет сообщение об ошибке и

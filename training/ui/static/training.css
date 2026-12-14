@@ -113,7 +113,8 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
 .palette-item:hover { border-color: var(--accent-2); }
 .palette-item.active { border-color: var(--accent); background: rgba(46, 214, 192, .16); color: var(--accent); }
 .palette-add-row { display: grid; grid-template-columns: minmax(180px, 1fr) auto; gap: 8px; }
-.annotation-controls { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto auto; gap: 10px; align-items: end; padding-top: 5px; }
+.annotation-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding-top: 5px; }
+.defect-field { flex: 1 1 180px; }
 .capture-actions { margin-top: 15px; }
 .capture-actions .primary { min-width: 205px; }
 
@@ -127,15 +128,14 @@ input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px r
     .work-layout { grid-template-columns: 1fr; }
     .session-panel { order: 2; }
     .capture-panel { order: 1; }
-    .annotation-controls { grid-template-columns: 1fr 1fr; }
-    .defect-field { grid-column: 1 / -1; }
+    .defect-field { flex-basis: 100%; }
     #annotation-help { margin-left: 0; }
 }
 
 @media (max-width: 560px) {
     .form-grid { grid-template-columns: 1fr; }
     .setup-panel, .capture-panel, .session-panel { padding: 16px; }
-    .annotation-controls { grid-template-columns: 1fr; }
+    .annotation-controls .button { width: 100%; }
     .capture-actions .button { width: 100%; }
     .result-panel { align-items: flex-start; flex-wrap: wrap; }
     .result-panel code { max-width: 100%; width: 100%; margin-left: 0; }

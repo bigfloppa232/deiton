@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Роботехнический комплекс конвейерного типа 3</title>
-    <link rel="stylesheet" href="/static/css/base.css?v=37">
+    <link rel="stylesheet" href="/static/css/base.css?v=38">
     <link rel="stylesheet" href="/static/css/blocks.css?v=29">
     <link rel="stylesheet" href="/static/css/camera.css?v=41">
     <link rel="stylesheet" href="/static/css/axis.css?v=33">
@@ -43,7 +43,7 @@
     <!-- MAIN UI -->
     <div id="main" class="main is-hidden">
 
-        <main class="body">
+        <main id="inspection-view" class="body">
             <section class="left-column">
                 <div id="preview-strip" class="preview-strip" data-ui-block="preview-strip"></div>
                 <div class="camera-container" data-ui-block="main-camera">
@@ -288,6 +288,8 @@
             
         </main>
 
+        <iframe id="training-view" class="is-hidden" title="Сбор датасета YOLO"></iframe>
+
         <footer class="footer" data-ui-block="controls-footer">
             <div class="buttons">
                 <button id="btn-start" class="btn btn-start" disabled>ПУСК</button>
@@ -295,6 +297,8 @@
                 <button id="btn-resume" class="btn btn-resume is-hidden" disabled>ПРОДОЛЖИТЬ</button>
                 <button id="btn-stop"  class="btn btn-stop is-hidden" disabled>СТОП</button>
                 <button id="btn-exit"  class="btn btn-exit" disabled>ВЫХОД</button>
+                <button id="btn-training" class="btn btn-accent is-hidden" type="button"
+                        aria-controls="training-view" aria-expanded="false">ОБУЧЕНИЕ</button>
             </div>
             <div class="footer-archive" id="archive-settings-group" data-ui-block="footer-archive">
                 <span class="footer-archive-label">АРХИВ ПАРТИЙ</span>
@@ -374,6 +378,6 @@
     <script src="/static/js/history.js?v=37"></script>
     <script src="/static/js/archive.js?v=2"></script>
     <script src="/static/js/panel-deck.js?v=3"></script>
-    <script src="/static/js/bootstrap.js?v=35"></script>
+    <script src="/static/js/bootstrap.js?v=36"></script>
 </body>
 </html>

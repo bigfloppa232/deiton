@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Мастер датасета YOLO</title>
-    <link rel="stylesheet" href="/static/training.css?v=1">
+    <link rel="stylesheet" href="static/training.css?v=2">
 </head>
 <body>
     <main class="app-shell">
@@ -122,6 +122,7 @@
                         <select id="defect-class" disabled></select>
                     </label>
                     <button id="finish-polygon" class="button secondary" disabled>ЗАВЕРШИТЬ ОБЛАСТЬ</button>
+                    <button id="undo-point" class="button neutral" type="button" disabled>УБРАТЬ ПОСЛЕДНЮЮ ТОЧКУ</button>
                     <button id="no-defect" class="button neutral" disabled>ДЕФЕКТА НЕТ</button>
                     <button id="clear-box" class="button neutral" disabled>ОЧИСТИТЬ ОБЛАСТИ</button>
                 </div>
@@ -143,6 +144,6 @@
             <code id="result-yaml"></code>
         </section>
     </main>
-    <script src="/static/training.js?v=2"></script>
+    <script src="static/training.js?v=3"></script>
 </body>
 </html>
