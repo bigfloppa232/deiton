@@ -15,7 +15,7 @@
         canvas: $('annotation-canvas'), frameRole: $('frame-role'), frameSize: $('frame-size'),
         annotationHelp: $('annotation-help'), palette: $('element-palette'),
         newElement: $('new-element'), addElement: $('add-element'),
-        classSelect: $('defect-class'), finishPolygon: $('finish-polygon'),
+        classSelect: $('defect-class'), finishPolygon: $('finish-polygon'), undoPoint: $('undo-point'),
         noDefect: $('no-defect'), clearBox: $('clear-box'), save: $('save-annotation'),
         nextCamera: $('next-camera'), annotationMessage: $('annotation-message'),
         resultText: $('result-text'), resultYaml: $('result-yaml'),
@@ -39,7 +39,7 @@
     }
 
     async function api(path, options = {}) {
-        const response = await fetch(path, {
+        const response = await fetch(`api/training/${path}`, {
             ...options,
             headers: {'Content-Type': 'application/json', ...(options.headers || {})},
         });
@@ -164,6 +164,7 @@
         if (!currentFrame) {
             els.save.disabled = true;
             els.finishPolygon.disabled = true;
+            els.undoPoint.disabled = true;
             els.noDefect.disabled = true;
             els.clearBox.disabled = true;
             els.classSelect.disabled = true;
@@ -194,6 +195,7 @@
         els.classSelect.value = '';
         els.classSelect.disabled = true;
         els.finishPolygon.disabled = true;
+        els.undoPoint.disabled = true;
         els.noDefect.disabled = true;
         els.clearBox.disabled = true;
         els.save.disabled = true;
@@ -233,6 +235,7 @@
         els.canvas.style.pointerEvents = annotated ? 'none' : 'auto';
         els.classSelect.disabled = annotated;
         els.finishPolygon.disabled = annotated;
+        els.undoPoint.disabled = true;
         els.noDefect.disabled = annotated;
         els.clearBox.disabled = annotated;
         els.save.disabled = annotated;
@@ -294,6 +297,7 @@
             drawPolygon(ctx, preview, draftClass || els.classSelect.value, annotations.length, true);
         }
         els.finishPolygon.disabled = !annotationEditable() || draftPoints.length < 3;
+        els.undoPoint.disabled = !annotationEditable() || draftPoints.length === 0;
     }
 
     function finishCurrentPolygon() {
@@ -354,6 +358,12 @@
     });
 
     els.finishPolygon.addEventListener('click', finishCurrentPolygon);
+    els.undoPoint.addEventListener('click', () => {
+        draftPoints.pop();
+        if (draftPoints.length === 0) draftClass = '';
+        hoverPoint = null;
+        redrawAnnotations();
+    });
 
     els.classSelect.addEventListener('change', () => {
         if (draftPoints.length && els.classSelect.value !== draftClass) {
@@ -399,7 +409,7 @@
         }
         els.addElement.disabled = true;
         try {
-            const result = await api('/api/training/classes', {
+            const result = await api('classes', {
                 method: 'POST', body: JSON.stringify({class_name: name}),
             });
             fillClasses(result.defect_classes || []);
@@ -420,7 +430,7 @@
     async function loadCapture() {
         clearMessages();
         try {
-            const result = await api('/api/training/capture', {method: 'POST', body: '{}'});
+            const result = await api('capture', {method: 'POST', body: '{}'});
             renderState(result.state);
             showFrame(result.frame, false);
             setMessage(els.annotationMessage, `Кадр #${result.frame.image_id} сохранён. Выберите элемент и поставьте точки контура.`, 'ok');
@@ -436,7 +446,7 @@
         if (!classes.length) { setMessage(els.setupMessage, 'Укажите хотя бы один элемент палитры.', 'error'); return; }
         els.create.disabled = true;
         try {
-            const result = await api('/api/training/session', {
+            const result = await api('session', {
                 method: 'POST',
                 body: JSON.stringify({
                     dataset_name: els.datasetName.value.trim() || 'defects',
@@ -458,7 +468,7 @@
     els.newPart.addEventListener('click', async () => {
         els.newPart.disabled = true;
         try {
-            const result = await api('/api/training/parts', {method: 'POST', body: '{}'});
+            const result = await api('parts', {method: 'POST', body: '{}'});
             renderState(result);
             setMessage(els.workflowMessage, `Деталь #${result.part.part_id} начата. Снимаем ${result.next_role}.`);
             await loadCapture();
@@ -481,7 +491,7 @@
         els.save.disabled = true;
         const wasNoDefect = noDefectSelected;
         try {
-            const result = await api('/api/training/annotations', {
+            const result = await api('annotations', {
                 method: 'POST',
                 body: JSON.stringify({
                     image_id: currentFrame.image_id,
@@ -512,7 +522,7 @@
         els.finishPart.disabled = true;
         setMessage(els.workflowMessage, 'Деталь сохранена. Перемещаем ленту к следующему корпусу…');
         try {
-            const result = await api('/api/training/parts/finish', {method: 'POST', body: '{}'});
+            const result = await api('parts/finish', {method: 'POST', body: '{}'});
             resetFrame();
             renderState(result);
             const conveyor = result.conveyor || {};
@@ -543,7 +553,7 @@
         els.stepConveyor.disabled = true;
         setMessage(els.workflowMessage, 'Перемещаем ленту к следующему корпусу…');
         try {
-            const result = await api('/api/training/conveyor/step', {method: 'POST', body: '{}'});
+            const result = await api('conveyor/step', {method: 'POST', body: '{}'});
             renderState(result);
             const conveyor = result.conveyor || {};
             const step = Number.isInteger(conveyor.step) ? ` (STEP=${conveyor.step})` : '';
@@ -564,7 +574,7 @@
 
     els.export.addEventListener('click', async () => {
         try {
-            const result = await api('/api/training/export', {method: 'POST', body: '{}'});
+            const result = await api('export', {method: 'POST', body: '{}'});
             setMessage(els.workflowMessage, `YOLO-${result.yolo.task || 'segment'}-экспорт обновлён: train ${result.yolo.train_count}, val ${result.yolo.validation_count}.`, 'ok');
         } catch (error) { setMessage(els.workflowMessage, error.message, 'error'); }
     });
@@ -572,7 +582,7 @@
     els.finishSession.addEventListener('click', async () => {
         if (!confirm('Завершить набор и подготовить структуру YOLO segmentation?')) return;
         try {
-            const result = await api('/api/training/session/finish', {method: 'POST', body: '{}'});
+            const result = await api('session/finish', {method: 'POST', body: '{}'});
             els.work.classList.add('hidden');
             els.result.classList.remove('hidden');
             const yolo = result.yolo || {};
@@ -587,9 +597,9 @@
 
     async function init() {
         try {
-            const data = await api('/api/training/config');
+            const data = await api('config');
             fillSetup(data);
-            const existing = await api('/api/training/state');
+            const existing = await api('state');
             els.connection.textContent = 'СЕРВЕР ГОТОВ';
             els.connection.classList.add('ok');
             resetFrame();
