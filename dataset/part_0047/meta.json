@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "part_id": 47,
+  "batch_id": "batch_20261201_065030",
+  "date": "2026-12-01",
+  "time": "07:06:20",
+  "timestamp": 1796097980.076626,
+  "step": 49,
+  "category": "BAD",
+  "category_label": "БРАК",
+  "requested_category": "BAD",
+  "decision": "uneven_heights",
+  "defects": [
+    "uneven_heights"
+  ],
+  "roles": [
+    "LEFT",
+    "MIDDLE",
+    "RIGHT"
+  ],
+  "folder": "C:/Users/user/Desktop/conveyor_three/archive/2026-12-01/batch_20261201_065030/BAD/part_0047"
+}

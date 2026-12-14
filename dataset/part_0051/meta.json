@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "part_id": 51,
+  "batch_id": "batch_20261201_065030",
+  "date": "2026-12-01",
+  "time": "07:06:44",
+  "timestamp": 1796098004.0060658,
+  "step": 53,
+  "category": "BAD",
+  "category_label": "БРАК",
+  "requested_category": "BAD",
+  "decision": "window_sinks",
+  "defects": [
+    "window_sinks",
+    "bottom_glass",
+    "welding"
+  ],
+  "roles": [
+    "LEFT",
+    "MIDDLE",
+    "RIGHT"
+  ],
+  "folder": "C:/Users/user/Desktop/conveyor_three/archive/2026-12-01/batch_20261201_065030/BAD/part_0051"
+}

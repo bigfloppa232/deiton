@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "part_id": 33,
+  "batch_id": "batch_20261130_064857",
+  "date": "2026-11-30",
+  "time": "07:01:35",
+  "timestamp": 1796011295.3227878,
+  "step": 35,
+  "category": "GOOD",
+  "category_label": "ГОДНОЕ",
+  "requested_category": "GOOD",
+  "decision": "none",
+  "defects": [],
+  "roles": [
+    "LEFT",
+    "MIDDLE",
+    "RIGHT"
+  ],
+  "folder": "C:/Users/user/Desktop/conveyor_three/archive/2026-11-30/batch_20261130_064857/GOOD/part_0033"
+}

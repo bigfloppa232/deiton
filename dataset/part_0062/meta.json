@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "part_id": 62,
+  "batch_id": "batch_20261201_065030",
+  "date": "2026-12-01",
+  "time": "07:07:49",
+  "timestamp": 1796098069.7372355,
+  "step": 64,
+  "category": "CLEANUP",
+  "category_label": "ЗАЧИСТКА",
+  "requested_category": "CLEANUP",
+  "decision": "bottom_glass",
+  "defects": [
+    "bottom_glass"
+  ],
+  "roles": [
+    "LEFT",
+    "MIDDLE",
+    "RIGHT"
+  ],
+  "folder": "C:/Users/user/Desktop/conveyor_three/archive/2026-12-01/batch_20261201_065030/CLEANUP/part_0062"
+}
